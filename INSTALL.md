@@ -78,9 +78,6 @@ C:\ServicioTecnicoAgent
 ```env
 SERVER_URL=https://direccion-de-la-api
 PRINT_TOKEN=el-mismo-secreto-de-la-api
-AGENT_ID=recepcion-pc-01
-PRINTER_ID=default-printer
-LOG_LEVEL=info
 ```
 
 5. Guarda y cierra el Bloc de notas.
@@ -93,6 +90,16 @@ Connected to API. ... agentId=recepcion-pc-01 printerId=default-printer
 ```
 
 Mantén esa ventana abierta para recibir trabajos de impresión.
+
+## Actualizar una instalación existente
+
+Actualiza primero la API para que prepare el ticket de 80 mm. El agente nuevo
+requiere el documento listo para enviarlo a la impresora.
+
+1. Espera a que terminen los trabajos pendientes y cierra la ventana del agente.
+2. Conserva una copia del archivo `.env` y del paquete anterior.
+3. Descomprime la versión nueva en una carpeta de preparación. Copia su contenido a la ubicación original y conserva el archivo `.env`.
+4. Ejecuta `INICIAR-AGENT.cmd` y verifica que se conecte. El acceso directo de inicio automático sigue apuntando a la misma carpeta.
 
 ## Inicio automático con Windows
 
@@ -121,9 +128,9 @@ su configuración. No es necesario ejecutarlo después de cada reinicio.
 
 - `SERVER_URL`: dirección accesible de la API, sin rutas adicionales.
 - `PRINT_TOKEN`: debe coincidir exactamente con el valor de la API.
-- `AGENT_ID`: nombre único para identificar este PC.
-- `PRINTER_ID`: debe coincidir con `DEFAULT_PRINTER_ID` de la API.
-- `LOG_LEVEL`: normalmente debe permanecer en `info`.
+- `AGENT_ID` (opcional) usa el nombre del PC.
+- `PRINTER_ID` (opcional) usa `default-printer`. Configúralo si el `DEFAULT_PRINTER_ID` de la API tiene otro valor.
+- `LOG_LEVEL` (opcional) usa `info`.
 
 El tipo de impresión no se configura aquí. El frontend indica en cada trabajo
 si debe imprimir el ticket térmico o el resumen normal Letter.

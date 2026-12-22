@@ -55,6 +55,7 @@ Copy-Item (Join-Path $PSScriptRoot "CONFIGURAR-AGENT.cmd") $PackageRoot
 Copy-Item (Join-Path $PSScriptRoot "INICIAR-AGENT.cmd") $PackageRoot
 Copy-Item (Join-Path $PSScriptRoot "INSTALAR-INICIO-AUTOMATICO.cmd") $PackageRoot
 Copy-Item (Join-Path $PSScriptRoot "INSTALAR-INICIO-AUTOMATICO.ps1") $PackageRoot
+Copy-Item (Join-Path $PSScriptRoot "PRINT-THERMAL-ESCPOS.md") $PackageRoot
 
 $Package = Get-Content (Join-Path $RepositoryRoot "package.json") -Raw |
   ConvertFrom-Json

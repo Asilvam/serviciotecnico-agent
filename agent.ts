@@ -3,10 +3,11 @@ import { hostname } from 'node:os';
 import { io, Socket } from 'socket.io-client';
 import * as winston from 'winston';
 import 'winston-daily-rotate-file';
-import type { PrintTicketSocketPayload } from './printer-contract';
+import { isValidTicket, type PrintTicketSocketPayload } from './printer-contract';
 import { PrintAgentError } from './print-agent-error';
 import { printSystemPdf } from './system-pdf-printer';
-import { printThermalTicket } from './thermal-printer';
+import { sendRawToDefaultWindowsPrinter } from './windows-raw-printer';
+import { readWindowsPrinterStatus } from './windows-printer-status';
 
 type PrintTicketAcknowledgement = {
   accepted: boolean;
@@ -69,8 +70,15 @@ const socket: Socket = io(SERVER_URL, {
     token: TOKEN,
     agentId: AGENT_ID,
     printerId: PRINTER_ID,
+    thermalEscpos: process.platform === 'win32',
+    thermalPdf: process.platform === 'darwin' || process.platform === 'linux',
   },
   reconnection: true,
+});
+
+socket.on('check_printer_status', (acknowledge: unknown) => {
+  if (typeof acknowledge !== 'function') return;
+  void readWindowsPrinterStatus().then(status => acknowledge(status));
 });
 
 socket.on('connect', () =>
@@ -78,9 +86,7 @@ socket.on('connect', () =>
     `Connected to API. socketId=${socket.id} agentId=${AGENT_ID} printerId=${PRINTER_ID}`,
   ),
 );
-socket.on('disconnect', (reason) =>
-  logger.info(`Disconnected: ${reason}`),
-);
+socket.on('disconnect', (reason) => logger.info(`Disconnected: ${reason}`));
 socket.on('connect_error', (error) =>
   logger.error(`Socket connect error: ${error.message}`),
 );
@@ -89,11 +95,11 @@ async function printTicket(data: PrintTicketSocketPayload): Promise<void> {
   logger.info(
     `Printing job ${data.jobId}, order ${data.orderNumber} (${data.orderId}), profile=${data.printerProfile}`,
   );
-  if (data.printerProfile === 'system_pdf') {
+  if (data.mimeType === 'application/pdf') {
     await printSystemPdf(data);
     return;
   }
-  await printThermalTicket(data);
+  await sendRawToDefaultWindowsPrinter(data.bytes, `Ticket ${data.orderNumber}`);
 }
 
 const queue: PrintTicketSocketPayload[] = [];
@@ -110,24 +116,6 @@ function rememberCompleted(jobId: string): void {
   if (oldestJobId) {
     knownJobIds.delete(oldestJobId);
   }
-}
-
-function isValidTicket(
-  data: unknown,
-): data is PrintTicketSocketPayload {
-  const ticket = data as Partial<PrintTicketSocketPayload> | undefined;
-  return Boolean(
-    ticket &&
-      ticket.type === 'service_order_ticket' &&
-      ticket.jobId &&
-      ticket.printerId === PRINTER_ID &&
-      (ticket.printerProfile === 'thermal_escpos' ||
-        ticket.printerProfile === 'system_pdf') &&
-      ticket.orderId &&
-      ticket.content &&
-      ticket.tracking?.url &&
-      ticket.summary,
-  );
 }
 
 async function processQueue(): Promise<void> {
@@ -189,7 +177,7 @@ socket.on(
     data: unknown,
     acknowledge?: PrintTicketAcknowledge,
   ) => {
-    if (!isValidTicket(data)) {
+    if (!isValidTicket(data, PRINTER_ID, process.platform)) {
       const rejectedJobId =
         typeof data === 'object' &&
         data !== null &&

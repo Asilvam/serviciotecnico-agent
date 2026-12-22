@@ -18,8 +18,9 @@ seguimiento utilizado por el ticket térmico.
 2. Comprueba que el agent registrado para `DEFAULT_PRINTER_ID` esté conectado.
 3. El agent acepta el trabajo, lo agrega a su cola local y procesa solo uno a la
    vez.
-4. Según `printerProfile`, envía comandos térmicos RAW en Windows o genera un
-   resumen PDF para la cola predeterminada del sistema operativo.
+4. Envía los documentos preparados por la API a la impresora predeterminada.
+   Windows recibe el ticket térmico en ESC/POS. macOS y Linux lo reciben en PDF
+   de 80 mm. El resumen Carta o A4 llega como PDF en los tres sistemas.
 5. Para el ticket RAW, espera que Windows complete o retire el trabajo de la
    cola. Para el resumen, confirma cuando el spooler acepta el PDF.
 
@@ -64,9 +65,6 @@ Ejemplo:
 ```env
 SERVER_URL=http://localhost:3500
 PRINT_TOKEN=un-secreto-largo-y-aleatorio
-AGENT_ID=recepcion-01
-PRINTER_ID=default-printer
-LOG_LEVEL=info
 ```
 
 Para dejar el resumen como fallback de clientes que no envían perfil, configura:
@@ -157,7 +155,6 @@ de seguimiento.
 agent.ts                 conexión, validación y cola
 printer-contract.ts      contrato compartido del payload
 default-printer.ts       entrega de PDF al spooler predeterminado
-thermal-printer.ts       comandos térmicos BXL/POS, QR y fallback PDF
 system-pdf-printer.ts    PDF, QR y spooler del sistema
 windows-raw-printer.ts   envío RAW y ejecución controlada en Windows
 windows-print-raw.ps1    Win32 spooler y seguimiento del trabajo
