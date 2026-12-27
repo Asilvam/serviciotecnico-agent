@@ -126,7 +126,7 @@ su configuración. No es necesario ejecutarlo después de cada reinicio.
 
 ## Significado de la configuración
 
-- `SERVER_URL`: dirección accesible de la API, sin rutas adicionales.
+- `SERVER_URL`: URL base de la API, incluida la subruta si existe. Para cPanel usa `https://luzinterior.org/api-st-v2`. Omite `/health` y `/socket.io`.
 - `PRINT_TOKEN`: debe coincidir exactamente con el valor de la API.
 - `AGENT_ID` (opcional) usa el nombre del PC.
 - `PRINTER_ID` (opcional) usa `default-printer`. Configúralo si el `DEFAULT_PRINTER_ID` de la API tiene otro valor.

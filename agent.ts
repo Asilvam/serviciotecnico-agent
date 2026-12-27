@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { socketEndpoint } from './socket-endpoint';
 import { hostname } from 'node:os';
 import { io, Socket } from 'socket.io-client';
 import * as winston from 'winston';
@@ -60,12 +61,13 @@ function requiredSecret(name: string): string {
   return value;
 }
 
-const SERVER_URL = process.env.SERVER_URL || 'http://localhost:3500';
+const endpoint = socketEndpoint(process.env.SERVER_URL || 'http://localhost:3500');
 const TOKEN = requiredSecret('PRINT_TOKEN');
 const AGENT_ID = process.env.AGENT_ID?.trim() || hostname();
 const PRINTER_ID = process.env.PRINTER_ID?.trim() || 'default-printer';
 
-const socket: Socket = io(SERVER_URL, {
+const socket: Socket = io(endpoint.origin, {
+  path: endpoint.path,
   auth: {
     token: TOKEN,
     agentId: AGENT_ID,

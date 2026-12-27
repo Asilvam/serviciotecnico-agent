@@ -67,6 +67,11 @@ SERVER_URL=http://localhost:3500
 PRINT_TOKEN=un-secreto-largo-y-aleatorio
 ```
 
+Si la API se publica en una subruta, usa su URL base completa, por ejemplo
+`SERVER_URL=https://luzinterior.org/api-st-v2`. El agente usa el canal raíz y
+conecta a `/api-st-v2/socket.io`. Con un dominio sin subruta mantiene `/socket.io`.
+Tras cambiar la URL, reinicia el agente.
+
 Para dejar el resumen como fallback de clientes que no envían perfil, configura:
 
 ```env
