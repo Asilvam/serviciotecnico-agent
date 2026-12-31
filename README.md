@@ -9,8 +9,7 @@ serial. Soporta dos perfiles:
 - `system_pdf`: resumen A4 o Carta en la impresora predeterminada del sistema.
 
 El resumen PDF contiene orden, estado, cliente, técnico, equipo, falla,
-diagnóstico, trabajo realizado, repuestos, costos, fechas y el QR de seguimiento.
-El ticket térmico de 80 mm conserva el estado sin QR.
+diagnóstico, trabajo realizado, repuestos, costos y fechas. Tanto el resumen como el ticket de 80 mm conservan el estado sin QR ni enlace público.
 
 ## Flujo
 
@@ -49,7 +48,7 @@ Para desarrollar o ejecutar desde el código fuente:
 
 ```bash
 npm install
-cp .env.example .env
+test -f .env || cp .env.example .env
 ```
 
 | Variable | Valor por defecto | Descripción |
@@ -58,30 +57,22 @@ cp .env.example .env
 | `PRINT_TOKEN` | sin valor | Secreto largo compartido con la API |
 | `AGENT_ID` | hostname | Identidad estable del agent |
 | `PRINTER_ID` | `default-printer` | Identificador lógico; debe coincidir con `DEFAULT_PRINTER_ID` |
+| `THERMAL_PAPER_SIZE` | Papel configurado en CUPS | Opcional para PDF térmico en macOS o Linux |
 | `LOG_LEVEL` | `info` | `error`, `warn`, `info` o `debug` |
 
-Ejemplo:
+### Configuración mínima
 
-```env
-SERVER_URL=http://localhost:3500
-PRINT_TOKEN=un-secreto-largo-y-aleatorio
-```
+En el equipo de impresión basta con `SERVER_URL` y `PRINT_TOKEN`. Usa el secreto de la API elegida. El ejemplo `replace-*` impide el arranque hasta que lo sustituyas.
 
-Si la API se publica en una subruta, usa su URL base completa, por ejemplo
-`SERVER_URL=https://luzinterior.org/api-st-v2`. El agente usa el canal raíz y
-conecta a `/api-st-v2/socket.io`. Con un dominio sin subruta mantiene `/socket.io`.
-Tras cambiar la URL, reinicia el agente.
+| Entorno | SERVER_URL | Ruta de Socket.IO calculada |
+|---|---|---|
+| API en el mismo equipo | `http://localhost:3500` | `/socket.io` |
+| cPanel de pruebas | `https://luzinterior.org/api-st-v2` | `/api-st-v2/socket.io` |
+| Producción | `https://api-st.serviciosasm.cl` | `/socket.io` |
 
-Para dejar el resumen como fallback de clientes que no envían perfil, configura:
+No agregues la ruta de Socket.IO a `SERVER_URL`. Reinicia el agente después de cambiar la configuración. Para actualizar el paquete de Windows, detén el proceso, respalda el `.env` y conserva la ruta de instalación y el archivo privado.
 
-```env
-DEFAULT_PRINTER_ID=default-printer
-PRINT_PROFILE=system_pdf
-SYSTEM_PAPER_SIZE=LETTER
-```
-
-`SYSTEM_PAPER_SIZE` acepta `A4` o `LETTER`. Para volver a la térmica usa
-`PRINT_PROFILE=thermal_escpos`.
+El usuario elige el formato en el frontend. `PRINT_PROFILE`, `DEFAULT_PRINTER_ID` y `SYSTEM_PAPER_SIZE` se configuran en la API únicamente si se necesitan valores distintos de los predeterminados.
 
 ### Impresora predeterminada
 
@@ -106,39 +97,13 @@ npm run start
 
 ## Contrato de impresión
 
-El evento `print_ticket` incluye correlación y perfil:
+La API prepara el documento y lo envía como `print_ticket`. El agente valida el destino y el formato según [printer-contract.ts](printer-contract.ts). Cada trabajo incluye `type`, `jobId`, `printerId`, `orderId`, `orderNumber`, `generatedAt` y `printerProfile`.
 
-```json
-{
-  "type": "service_order_ticket",
-  "jobId": "8f910a4d-...",
-  "printerId": "default-printer",
-  "printerProfile": "system_pdf",
-  "paperSize": "A4",
-  "orderId": "abc123",
-  "orderNumber": "OT-0042",
-  "content": "Texto compatible con la térmica...",
-  "tracking": {
-    "url": "https://tu-dominio.com/tracking/token-firmado",
-    "status": "in_progress",
-    "statusLabelEs": "EN PROCESO"
-  },
-  "summary": {
-    "customerName": "Cliente",
-    "deviceType": "Notebook",
-    "deviceBrand": "Lenovo",
-    "problemDescription": "No enciende",
-    "diagnosis": "Fuente defectuosa",
-    "laborCost": 20000,
-    "partsCost": 15000,
-    "totalCost": 35000,
-    "items": []
-  }
-}
-```
-
-El agent rechaza payloads sin `jobId`, perfil, resumen, impresora lógica o URL
-de seguimiento.
+| Perfil | MIME | Documento recibido |
+|---|---|---|
+| `thermal_escpos` | `application/vnd.escpos` | `bytes` con comandos térmicos |
+| `thermal_escpos` | `application/pdf` | `pdf` térmico de 80 mm para CUPS |
+| `system_pdf` | `application/pdf` | `pdf` y `paperSize` (`LETTER` o `A4`) |
 
 ## Entrega, errores y seguridad
 
