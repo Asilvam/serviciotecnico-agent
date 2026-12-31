@@ -1,3 +1,4 @@
+import { checkPrinterPort, type PrinterStatus } from './tcp-printer-status';
 import { execFile } from 'node:child_process';
 import { createConnection } from 'node:net';
 import { promisify } from 'node:util';
@@ -30,31 +31,16 @@ function connectPrinter(target: URL) {
   });
 }
 
-type MacPrinterStatus = 'online' | 'offline' | 'unknown';
-
 export async function readMacPrinterStatus(
   expected?: URL,
   getDestination = macDestination,
-): Promise<MacPrinterStatus> {
+): Promise<PrinterStatus> {
   if (!expected) return 'unknown';
   try {
     const current = await getDestination();
     if (current?.href !== expected.href) return 'unknown';
 
-    return await new Promise<MacPrinterStatus>(resolve => {
-      const socket = connectPrinter(current);
-      const timer = setTimeout(() => finish('offline'), 2500);
-      function finish(status: MacPrinterStatus) {
-        clearTimeout(timer);
-        socket.destroy();
-        resolve(status);
-      }
-      socket.once('connect', () => finish('online'));
-      socket.once('error', (error: NodeJS.ErrnoException) => {
-        const offline = ['ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH'];
-        finish(offline.includes(error.code ?? '') ? 'offline' : 'unknown');
-      });
-    });
+    return await checkPrinterPort(current.hostname.replace(/^\[|\]$/g, ''), Number(current.port || 9100));
   } catch {
     return 'unknown';
   }

@@ -85,6 +85,7 @@ SYSTEM_PAPER_SIZE=LETTER
 
 ### Impresora predeterminada
 
+- Windows: para puertos TCP/IP estándar RAW, se comprueba la dirección y el puerto configurados sin enviar datos. Se respeta el estado explícito de desconexión de Windows. La conexión confirma que el puerto responde, no el papel ni el resultado de una impresión. USB, WSD y LPR conservan la consulta del controlador.
 - macOS: revisa la predeterminada con `lpstat -d`. Al consultar el estado de una cola `socket://`, el agente abre y cierra una conexión TCP sin enviar datos. «En línea» indica que el puerto responde. No verifica papel ni errores mecánicos. Si cambia el destino o no se puede identificar, devuelve «Sin confirmar».
 - Linux: revisa la predeterminada con `lpstat -d`; si no existe, configúrala en
   CUPS o en los ajustes de impresión del escritorio.
