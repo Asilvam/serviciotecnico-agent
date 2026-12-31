@@ -1,11 +1,12 @@
 {
   "name": "serviciotecnico-agent",
   "version": "1.2.2",
-  "main": "index.js",
+  "main": "dist/agent.js",
   "scripts": {
-    "dev": "ts-node agent.ts",
+    "dev": "ts-node src/agent.ts",
     "build": "tsc",
-    "test": "npm run build && node --test socket-endpoint.test.cjs printer-contract.test.cjs system-pdf-printer.test.cjs mac-thermal.test.cjs windows-printer-status.test.cjs",
+    "package:windows": "bash packaging/windows/package-macos.sh",
+    "test": "npm run build && node --test tests/socket-endpoint.test.cjs tests/printer-contract.test.cjs tests/system-pdf-printer.test.cjs tests/mac-thermal.test.cjs tests/windows-printer-status.test.cjs",
     "start": "node dist/agent.js"
   },
   "keywords": [],

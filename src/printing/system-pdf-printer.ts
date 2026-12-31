@@ -2,8 +2,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sendPdfToDefaultPrinter } from './default-printer';
-import type { PdfPrintTicket, ThermalPdfPrintTicket } from './printer-contract';
-import { PrintAgentError } from './print-agent-error';
+import type { PdfPrintTicket, ThermalPdfPrintTicket } from '../contracts/printer-contract';
+import { PrintAgentError } from '../errors/print-agent-error';
 
 export async function printSystemPdf(
   data: PdfPrintTicket | ThermalPdfPrintTicket,

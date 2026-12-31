@@ -1,15 +1,15 @@
 import 'dotenv/config';
-import { macDestination, readMacPrinterStatus, sendMacTicket } from './mac-thermal';
-import { socketEndpoint } from './socket-endpoint';
+import { macDestination, readMacPrinterStatus, sendMacTicket } from './printing/mac-thermal';
+import { socketEndpoint } from './connection/socket-endpoint';
 import { hostname } from 'node:os';
 import { io, Socket } from 'socket.io-client';
 import * as winston from 'winston';
 import 'winston-daily-rotate-file';
-import { isValidTicket, type PrintTicketSocketPayload } from './printer-contract';
-import { PrintAgentError } from './print-agent-error';
-import { printSystemPdf } from './system-pdf-printer';
-import { sendRawToDefaultWindowsPrinter } from './windows-raw-printer';
-import { readWindowsPrinterStatus } from './windows-printer-status';
+import { isValidTicket, type PrintTicketSocketPayload } from './contracts/printer-contract';
+import { PrintAgentError } from './errors/print-agent-error';
+import { printSystemPdf } from './printing/system-pdf-printer';
+import { sendRawToDefaultWindowsPrinter } from './printing/windows-raw-printer';
+import { readWindowsPrinterStatus } from './printing/windows-printer-status';
 
 type PrintTicketAcknowledgement = {
   accepted: boolean;

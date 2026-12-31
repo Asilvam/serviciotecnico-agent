@@ -3,7 +3,7 @@ import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { PrintAgentError } from './print-agent-error';
+import { PrintAgentError } from '../errors/print-agent-error';
 
 const execFileAsync = promisify(execFile);
 
@@ -14,9 +14,11 @@ type RawPrintExecutionError = Error & {
 };
 
 async function resolveRawPrintScript(): Promise<string> {
+  // Both src/printing and dist/printing are two levels below the root.
+  const root = join(__dirname, '..', '..');
   const candidates = [
-    join(__dirname, 'windows-print-raw.ps1'),
-    join(__dirname, '..', 'windows-print-raw.ps1'),
+    join(root, 'scripts', 'windows-print-raw.ps1'),
+    join(root, 'windows-print-raw.ps1'),
   ];
 
   for (const candidate of candidates) {

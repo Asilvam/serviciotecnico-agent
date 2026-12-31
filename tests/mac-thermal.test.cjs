@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { createServer } = require('node:net');
 const { once } = require('node:events');
-const { socketDestination, sendEscpos } = require('./dist/mac-thermal');
+const { socketDestination, sendEscpos } = require('../dist/printing/mac-thermal');
 
 test('only selects the default socket queue, ignoring other destinations', () => {
   const listing = 'system default destination: ST\ndevice for Other: socket://other:9100\ndevice for ST: ';
@@ -30,7 +30,7 @@ test('sends binary ticket once, preserving QR and cut, and reports connection re
 });
 
 test('macOS status checks the thermal port once without sending bytes', async () => {
-  const { readMacPrinterStatus } = require('./dist/mac-thermal');
+  const { readMacPrinterStatus } = require('../dist/printing/mac-thermal');
   let bytes = 0;
   let connections = 0;
   const server = createServer(client => {

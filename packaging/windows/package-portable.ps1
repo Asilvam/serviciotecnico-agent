@@ -18,8 +18,8 @@ $RequiredPaths = @(
   (Join-Path $RepositoryRoot "dist"),
   (Join-Path $RepositoryRoot "node_modules"),
   (Join-Path $RepositoryRoot ".env.example"),
-  (Join-Path $RepositoryRoot "INSTALL.md"),
-  (Join-Path $RepositoryRoot "windows-print-raw.ps1")
+  (Join-Path $RepositoryRoot "docs/INSTALL.md"),
+  (Join-Path $RepositoryRoot "scripts/windows-print-raw.ps1")
 )
 
 foreach ($RequiredPath in $RequiredPaths) {
@@ -46,11 +46,11 @@ Copy-Item (Join-Path $RepositoryRoot "dist") $PackageRoot -Recurse
 Copy-Item (Join-Path $RepositoryRoot "node_modules") $PackageRoot -Recurse
 Copy-Item $NodeExecutable (Join-Path $PackageRoot "runtime\node.exe")
 Copy-Item (Join-Path $RepositoryRoot ".env.example") $PackageRoot
-Copy-Item (Join-Path $RepositoryRoot "INSTALL.md") $PackageRoot
+Copy-Item (Join-Path $RepositoryRoot "docs/INSTALL.md") $PackageRoot
 Copy-Item (Join-Path $RepositoryRoot "README.md") $PackageRoot
 Copy-Item (Join-Path $RepositoryRoot "package.json") $PackageRoot
 Copy-Item (Join-Path $RepositoryRoot "package-lock.json") $PackageRoot
-Copy-Item (Join-Path $RepositoryRoot "windows-print-raw.ps1") $PackageRoot
+Copy-Item (Join-Path $RepositoryRoot "scripts/windows-print-raw.ps1") $PackageRoot
 Copy-Item (Join-Path $PSScriptRoot "CONFIGURAR-AGENT.cmd") $PackageRoot
 Copy-Item (Join-Path $PSScriptRoot "INICIAR-AGENT.cmd") $PackageRoot
 Copy-Item (Join-Path $PSScriptRoot "INSTALAR-INICIO-AUTOMATICO.cmd") $PackageRoot

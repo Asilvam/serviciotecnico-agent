@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict');
 const { access, readFile } = require('node:fs/promises');
 const { test } = require('node:test');
-const spooler = require('./dist/default-printer.js');
-const { printSystemPdf } = require('./dist/system-pdf-printer.js');
+const spooler = require('../dist/printing/default-printer.js');
+const { printSystemPdf } = require('../dist/printing/system-pdf-printer.js');
 
 test('sends the same PDF bytes and paper size to the spooler and removes the temporary file', async (t) => {
   const pdf = Buffer.from('%PDF-1.3\nDocumento de prueba\n%%EOF', 'utf8');

@@ -2,7 +2,7 @@ import { checkPrinterPort, type PrinterStatus } from './tcp-printer-status';
 import { execFile } from 'node:child_process';
 import { createConnection } from 'node:net';
 import { promisify } from 'node:util';
-import { PrintAgentError } from './print-agent-error';
+import { PrintAgentError } from '../errors/print-agent-error';
 
 const run = promisify(execFile);
 

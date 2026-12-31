@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { PrintAgentError } from './print-agent-error';
+import { PrintAgentError } from '../errors/print-agent-error';
 
 const execFileAsync = promisify(execFile);
 

@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { io } = require('socket.io-client');
-const { socketEndpoint } = require('./dist/socket-endpoint.js');
+const { socketEndpoint } = require('../dist/connection/socket-endpoint.js');
 
 for (const [url, origin, path] of [
   ['http://localhost:3500', 'http://localhost:3500', '/socket.io'],

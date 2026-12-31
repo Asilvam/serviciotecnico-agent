@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { isValidTicket } = require('./dist/printer-contract.js');
+const { isValidTicket } = require('../dist/contracts/printer-contract.js');
 
 const job = {
   type: 'service_order_ticket',

@@ -38,11 +38,25 @@ trabajo; `PRINT_PROFILE` en la API solo se usa cuando la solicitud lo omite.
 - En Windows: una impresora predeterminada configurada. El ticket usa el spooler
   RAW de Windows; el resumen utiliza `pdf-to-printer`. No necesita CUPS.
 
+## Generar el ZIP de Windows desde macOS
+
+Desde la raíz del repositorio, con Node.js 22, npm y conexión a Internet, ejecuta:
+
+```bash
+npm run package:windows
+```
+
+El comando usa el código local, incluidos los cambios sin commit. Instala las dependencias del archivo de bloqueo en una carpeta temporal, compila, ejecuta las pruebas y conserva solo las dependencias de producción. Descarga Node.js 22.24.0 para Windows x64 desde nodejs.org, verifica el SHA-256 y empaqueta el ejecutable y la licencia. No necesita un ZIP anterior, GitHub Actions ni una instalación de Windows.
+
+El resultado queda en `release/serviciotecnico-agent-windows-x64-<versión>.zip`. La versión viene de `package.json`. Si ya existe, se añade la fecha y la hora al nuevo archivo. Usa la ruta que muestra el comando al finalizar.
+
+La generación incluye `.env.example` y excluye el `.env` privado. No inicia el agente ni imprime. La comprobación final del controlador y la impresora se realiza en Windows. Consulta [el instructivo de empaquetado](packaging/windows/README.md) para más detalles.
+
 ## Instalación y configuración
 
 Para instalar en un PC Windows sin Node.js, descarga el paquete portable
 `serviciotecnico-agent-windows-x64` desde Releases o desde el workflow
-**Build Windows portable agent** y sigue [INSTALL.md](INSTALL.md).
+**Build Windows portable agent** y sigue [docs/INSTALL.md](docs/INSTALL.md).
 
 Para desarrollar o ejecutar desde el código fuente:
 
@@ -97,7 +111,7 @@ npm run start
 
 ## Contrato de impresión
 
-La API prepara el documento y lo envía como `print_ticket`. El agente valida el destino y el formato según [printer-contract.ts](printer-contract.ts). Cada trabajo incluye `type`, `jobId`, `printerId`, `orderId`, `orderNumber`, `generatedAt` y `printerProfile`.
+La API prepara el documento y lo envía como `print_ticket`. El agente valida el destino y el formato según [printer-contract.ts](src/contracts/printer-contract.ts). Cada trabajo incluye `type`, `jobId`, `printerId`, `orderId`, `orderNumber`, `generatedAt` y `printerProfile`.
 
 | Perfil | MIME | Documento recibido |
 |---|---|---|
@@ -123,14 +137,20 @@ La API prepara el documento y lo envía como `print_ticket`. El agente valida el
 ## Estructura
 
 ```text
-agent.ts                 conexión, validación y cola
-printer-contract.ts      contrato compartido del payload
-default-printer.ts       entrega de PDF al spooler predeterminado
-system-pdf-printer.ts    Envío de PDF al sistema
-windows-raw-printer.ts   envío RAW y ejecución controlada en Windows
-windows-print-raw.ps1    Win32 spooler y seguimiento del trabajo
-print-agent-error.ts     errores correlacionados
+src/agent.ts                   conexión, validación y cola
+src/connection/                dirección de Socket.IO
+src/contracts/                 formatos y validación de documentos
+src/errors/                    errores de impresión
+src/printing/                  impresión y estado en Windows, macOS y Linux
+tests/                         pruebas sobre el código compilado
+scripts/windows-print-raw.ps1  envío RAW al spooler de Windows
+packaging/windows/             empaquetado y asistentes de instalación
+docs/INSTALL.md                guía de instalación en Windows
+dist/                          código compilado
+release/                       paquetes generados
 ```
+
+Ejecuta los comandos npm desde la raíz del repositorio. En el ZIP, `INSTALL.md` y `windows-print-raw.ps1` siguen junto a los asistentes de Windows. El inicio sigue usando `dist/agent.js`.
 
 ## Licencia
 

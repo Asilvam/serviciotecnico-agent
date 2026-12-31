@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createServer } = require('node:net');
 const { once } = require('node:events');
-const { resolveWindowsStatus } = require('./dist/windows-printer-status');
+const { resolveWindowsStatus } = require('../dist/printing/windows-printer-status');
 
 test('Windows preserves queue reports and rejects incomplete TCP targets', async () => {
   for (const state of ['online', 'offline', 'unknown']) {

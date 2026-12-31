@@ -2,7 +2,7 @@
 
 Esta carpeta contiene los scripts usados para construir la distribución del
 print agent para Windows. Las instrucciones destinadas al usuario que instala
-el agent están en [`INSTALL.md`](../../INSTALL.md).
+el agent están en [`INSTALL.md`](../../docs/INSTALL.md).
 
 ## Contenido incluido en el paquete
 
@@ -23,6 +23,12 @@ compilado y los siguientes asistentes:
 Después de comprobar manualmente que el agent se conecta, el usuario puede
 ejecutar una sola vez `INSTALAR-INICIO-AUTOMATICO.cmd`. Desde el próximo inicio
 de sesión en Windows, el agent se abrirá automáticamente.
+
+## Desde macOS
+
+Ejecuta `npm run package:windows` desde la raíz con Node.js 22 y npm. El script usa Bash, curl, shasum, zip y unzip de macOS. Se necesita acceso al registro de npm y a nodejs.org. Trabaja en una carpeta temporal dentro de `release/` y publica el ZIP solo tras verificarlo. No modifica el directorio de dependencias de desarrollo.
+
+Para renovar Node de Windows, actualiza juntos `node_version` y `sha256` en `packaging/windows/package-macos.sh`. Usa la entrada del ZIP **win-x64** del archivo oficial `SHASUMS256.txt` de esa versión. Si la verificación falla, revisa la versión y la descarga antes de reintentar.
 
 ## Desde GitHub Actions
 
