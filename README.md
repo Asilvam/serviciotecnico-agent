@@ -85,7 +85,7 @@ SYSTEM_PAPER_SIZE=LETTER
 
 ### Impresora predeterminada
 
-- macOS: revisa la predeterminada con `lpstat -d`.
+- macOS: revisa la predeterminada con `lpstat -d`. Al consultar el estado de una cola `socket://`, el agente abre y cierra una conexión TCP sin enviar datos. «En línea» indica que el puerto responde. No verifica papel ni errores mecánicos. Si cambia el destino o no se puede identificar, devuelve «Sin confirmar».
 - Linux: revisa la predeterminada con `lpstat -d`; si no existe, configúrala en
   CUPS o en los ajustes de impresión del escritorio.
 - Windows: define la impresora predeterminada en Configuración > Bluetooth y

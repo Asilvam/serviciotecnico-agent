@@ -28,3 +28,29 @@ test('sends binary ticket once, preserving QR and cut, and reports connection re
   assert.deepEqual(Buffer.concat(received), ticket);
   await assert.rejects(sendEscpos(target, ticket), {code: 'THERMAL_TCP_FAILED', outcomeUncertain: false});
 });
+
+test('macOS status checks the thermal port once without sending bytes', async () => {
+  const { readMacPrinterStatus } = require('./dist/mac-thermal');
+  let bytes = 0;
+  let connections = 0;
+  const server = createServer(client => {
+    connections++;
+    client.on('data', chunk => { bytes += chunk.length; });
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const target = new URL('socket://127.0.0.1:' + server.address().port);
+  const current = async () => target;
+  try {
+    assert.equal(await readMacPrinterStatus(undefined), 'unknown');
+    assert.equal(await readMacPrinterStatus(target, async () => undefined), 'unknown');
+    assert.equal(await readMacPrinterStatus(new URL('socket://other'), current), 'unknown');
+    assert.equal(await readMacPrinterStatus(target, async () => { throw Error('CUPS'); }), 'unknown');
+    assert.equal(await readMacPrinterStatus(target, current), 'online');
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+  assert.equal(connections, 1);
+  assert.equal(bytes, 0);
+  assert.equal(await readMacPrinterStatus(target, current), 'offline');
+});

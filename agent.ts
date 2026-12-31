@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { macDestination, sendMacTicket } from './mac-thermal';
+import { macDestination, readMacPrinterStatus, sendMacTicket } from './mac-thermal';
 import { socketEndpoint } from './socket-endpoint';
 import { hostname } from 'node:os';
 import { io, Socket } from 'socket.io-client';
@@ -91,7 +91,10 @@ const socket: Socket = io(endpoint.origin, {
 
 socket.on('check_printer_status', (acknowledge: unknown) => {
   if (typeof acknowledge !== 'function') return;
-  void readWindowsPrinterStatus().then(status => acknowledge(status));
+  const check = process.platform === 'darwin'
+    ? readMacPrinterStatus(macPrinter)
+    : readWindowsPrinterStatus();
+  void check.then(status => acknowledge(status));
 });
 
 socket.on('connect', () =>

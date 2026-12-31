@@ -23,6 +23,43 @@ export async function macDestination(): Promise<URL | undefined> {
   return socketDestination(stdout);
 }
 
+function connectPrinter(target: URL) {
+  return createConnection({
+    host: target.hostname.replace(/^\[|\]$/g, ''),
+    port: Number(target.port || 9100),
+  });
+}
+
+type MacPrinterStatus = 'online' | 'offline' | 'unknown';
+
+export async function readMacPrinterStatus(
+  expected?: URL,
+  getDestination = macDestination,
+): Promise<MacPrinterStatus> {
+  if (!expected) return 'unknown';
+  try {
+    const current = await getDestination();
+    if (current?.href !== expected.href) return 'unknown';
+
+    return await new Promise<MacPrinterStatus>(resolve => {
+      const socket = connectPrinter(current);
+      const timer = setTimeout(() => finish('offline'), 2500);
+      function finish(status: MacPrinterStatus) {
+        clearTimeout(timer);
+        socket.destroy();
+        resolve(status);
+      }
+      socket.once('connect', () => finish('online'));
+      socket.once('error', (error: NodeJS.ErrnoException) => {
+        const offline = ['ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH'];
+        finish(offline.includes(error.code ?? '') ? 'offline' : 'unknown');
+      });
+    });
+  } catch {
+    return 'unknown';
+  }
+}
+
 export async function sendMacTicket(bytes: Buffer, expected?: URL): Promise<void> {
   const current = await macDestination();
   if (!current || current.href !== expected?.href) {
@@ -34,10 +71,7 @@ export async function sendMacTicket(bytes: Buffer, expected?: URL): Promise<void
 export function sendEscpos(target: URL, bytes: Buffer): Promise<void> {
   return new Promise((resolve, reject) => {
     let started = false;
-    const socket = createConnection({
-      host: target.hostname.replace(/^\[|\]$/g, ''),
-      port: Number(target.port || 9100),
-    });
+    const socket = connectPrinter(target);
     const timer = setTimeout(() => socket.destroy(new Error('Tiempo de espera agotado')), 8000);
     socket.once('error', error => {
       reject(new PrintAgentError('THERMAL_TCP_FAILED', error.message, started));
