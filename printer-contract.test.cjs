@@ -25,6 +25,7 @@ test('accepts prepared thermal bytes in Windows and thermal PDF in CUPS', () => 
     pdf,
   };
   assert.equal(isValidTicket(escpos, job.printerId, 'win32'), true);
+  assert.equal(isValidTicket(escpos, job.printerId, 'darwin'), true);
   assert.equal(isValidTicket(escpos, job.printerId, 'linux'), false);
   assert.equal(isValidTicket(thermalPdf, job.printerId, 'linux'), true);
   assert.equal(isValidTicket(thermalPdf, job.printerId, 'darwin'), true);

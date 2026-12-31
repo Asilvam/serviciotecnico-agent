@@ -48,7 +48,7 @@ export function isValidTicket(
   }
 
   if (ticket.mimeType === 'application/vnd.escpos') {
-    return ticket.printerProfile === 'thermal_escpos' && platform === 'win32' &&
+    return ticket.printerProfile === 'thermal_escpos' && (platform === 'win32' || platform === 'darwin') &&
       Buffer.isBuffer(ticket.bytes) && ticket.bytes.length > 0 &&
       ticket.bytes.length <= MAX_THERMAL_ESCPOS_BYTES;
   }

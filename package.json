@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "ts-node agent.ts",
     "build": "tsc",
-    "test": "npm run build && node --test socket-endpoint.test.cjs printer-contract.test.cjs system-pdf-printer.test.cjs",
+    "test": "npm run build && node --test socket-endpoint.test.cjs printer-contract.test.cjs system-pdf-printer.test.cjs mac-thermal.test.cjs",
     "start": "node dist/agent.js"
   },
   "keywords": [],

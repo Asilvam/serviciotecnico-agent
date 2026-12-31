@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { macDestination, sendMacTicket } from './mac-thermal';
 import { socketEndpoint } from './socket-endpoint';
 import { hostname } from 'node:os';
 import { io, Socket } from 'socket.io-client';
@@ -66,14 +67,24 @@ const TOKEN = requiredSecret('PRINT_TOKEN');
 const AGENT_ID = process.env.AGENT_ID?.trim() || hostname();
 const PRINTER_ID = process.env.PRINTER_ID?.trim() || 'default-printer';
 
+let macPrinter: URL | undefined;
+
 const socket: Socket = io(endpoint.origin, {
   path: endpoint.path,
-  auth: {
-    token: TOKEN,
-    agentId: AGENT_ID,
-    printerId: PRINTER_ID,
-    thermalEscpos: process.platform === 'win32',
-    thermalPdf: process.platform === 'darwin' || process.platform === 'linux',
+  auth: async (authenticate) => {
+    if (process.platform === 'darwin') {
+      macPrinter = await macDestination().catch(() => {
+        logger.warn('No se pudo consultar CUPS. Se usara PDF termico.');
+        return undefined;
+      });
+    }
+    authenticate({
+      token: TOKEN,
+      agentId: AGENT_ID,
+      printerId: PRINTER_ID,
+      thermalEscpos: process.platform === 'win32' || Boolean(macPrinter),
+      thermalPdf: (process.platform === 'darwin' && !macPrinter) || process.platform === 'linux',
+    });
   },
   reconnection: true,
 });
@@ -101,6 +112,7 @@ async function printTicket(data: PrintTicketSocketPayload): Promise<void> {
     await printSystemPdf(data);
     return;
   }
+  if (process.platform === 'darwin') return sendMacTicket(data.bytes, macPrinter);
   await sendRawToDefaultWindowsPrinter(data.bytes, `Ticket ${data.orderNumber}`);
 }
 

@@ -4,13 +4,13 @@ Agente local Node.js que recibe trabajos por Socket.IO y los imprime de forma
 serial. Soporta dos perfiles:
 
 - `thermal_escpos`: ticket BXL/POS de 80 mm enviado como datos RAW a la cola
-  predeterminada de Windows. El nombre se conserva por compatibilidad con la API
+  predeterminada de Windows o por TCP directo en macOS. El nombre se conserva por compatibilidad con la API
   y el front.
 - `system_pdf`: resumen A4 o Carta en la impresora predeterminada del sistema.
 
 El resumen PDF contiene orden, estado, cliente, técnico, equipo, falla,
-diagnóstico, trabajo realizado, repuestos, costos, fechas y el mismo QR de
-seguimiento utilizado por el ticket térmico.
+diagnóstico, trabajo realizado, repuestos, costos, fechas y el QR de seguimiento.
+El ticket térmico de 80 mm conserva el estado sin QR.
 
 ## Flujo
 
@@ -19,9 +19,9 @@ seguimiento utilizado por el ticket térmico.
 3. El agent acepta el trabajo, lo agrega a su cola local y procesa solo uno a la
    vez.
 4. Envía los documentos preparados por la API a la impresora predeterminada.
-   Windows recibe el ticket térmico en ESC/POS. macOS y Linux lo reciben en PDF
-   de 80 mm. El resumen Carta o A4 llega como PDF en los tres sistemas.
-5. Para el ticket RAW, espera que Windows complete o retire el trabajo de la
+   Windows recibe el ticket térmico en ESC/POS. En macOS, al conectar con la API, el agente consulta la cola predeterminada con `lpstat`. Si utiliza `socket://`, envía ESC/POS al puerto configurado (9100 por defecto). En las demás colas y en Linux recibe PDF de 80 mm. El resumen Carta o A4 llega como PDF en los tres sistemas.
+5. En macOS, el envío TCP confirma la transferencia, sin acreditar impresión física. No hay reintento automático ni reenvío por PDF. Reinicia el agente si cambias la impresora predeterminada.
+6. Para el ticket RAW, espera que Windows complete o retire el trabajo de la
    cola. Para el resumen, confirma cuando el spooler acepta el PDF.
 
 `POST /service-orders/:id/print-80mm` se mantiene como alias compatible y fuerza
@@ -160,7 +160,7 @@ de seguimiento.
 agent.ts                 conexión, validación y cola
 printer-contract.ts      contrato compartido del payload
 default-printer.ts       entrega de PDF al spooler predeterminado
-system-pdf-printer.ts    PDF, QR y spooler del sistema
+system-pdf-printer.ts    Envío de PDF al sistema
 windows-raw-printer.ts   envío RAW y ejecución controlada en Windows
 windows-print-raw.ps1    Win32 spooler y seguimiento del trabajo
 print-agent-error.ts     errores correlacionados
